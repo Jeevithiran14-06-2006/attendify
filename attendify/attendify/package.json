@@ -1,0 +1,46 @@
+{
+  "name": "attendify-desktop",
+  "version": "1.0.0",
+  "description": "Attendify Smart Biometric Attendance Desktop Application",
+  "author": "Attendify",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "start": "cmd /c \"set ELECTRON_RUN_AS_NODE=&& electron .\"",
+    "build:ui": "npm --prefix frontend run build",
+    "test": "npm --prefix backend test",
+    "dist:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^35.2.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.attendify.desktop",
+    "productName": "Attendify",
+    "asar": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "backend/**/*",
+      "frontend/dist/**/*",
+      "database.sql",
+      "!backend/.env",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

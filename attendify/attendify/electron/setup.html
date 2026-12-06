@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Attendify — Local Database Setup</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f5f8fd; color: #1e293b; padding: 24px; }
+    .card { width: 100%; max-width: 500px; background: #fff; border: 1px solid #dbe7ff; border-radius: 20px; padding: 32px; box-shadow: 0 10px 30px -10px rgba(16,40,100,0.12); }
+    h1 { margin: 0 0 6px; font-size: 22px; color: #0a1b45; }
+    p.sub { margin: 0 0 18px; font-size: 13px; color: #64748b; }
+    .alert { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 16px; white-space: pre-wrap; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 12px; }
+    input { width: 100%; margin-top: 4px; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; outline: none; }
+    input:focus { border-color: #3366f0; box-shadow: 0 0 0 3px #dbe7ff; }
+    button { width: 100%; padding: 11px; border: 0; border-radius: 12px; background: linear-gradient(#3366f0, #1f4fe0); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .hint { margin-top: 12px; font-size: 11px; color: #64748b; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Connect Local MySQL Database</h1>
+    <p class="sub">Enter your local MySQL 8.0+ server details. Tables are created automatically on first run.</p>
+    <div id="err" class="alert" style="display:none"></div>
+    <form id="form">
+      <div class="grid">
+        <label>MySQL Host <input id="DB_HOST" required value="localhost" /></label>
+        <label>Port <input id="DB_PORT" required value="3306" /></label>
+      </div>
+      <div class="grid">
+        <label>Username <input id="DB_USER" required value="root" /></label>
+        <label>Password <input id="DB_PASSWORD" type="password" placeholder="Leave blank if none" /></label>
+      </div>
+      <label>Database Name <input id="DB_NAME" required value="attendify" /></label>
+      <div class="grid">
+        <label>Admin Email <input id="ADMIN_EMAIL" type="email" required value="admin@attendify.local" /></label>
+        <label>Admin Password <input id="ADMIN_PASSWORD" type="password" required value="ChangeMe@123" /></label>
+      </div>
+      <button id="btn" type="submit">Save &amp; Launch Attendify</button>
+    </form>
+    <p class="hint">Requires MySQL Server 8.0+ running locally (or on your local network).</p>
+  </div>
+  <script>
+    (async () => {
+      const info = await window.attendifyDesktop.getConfig();
+      if (info.lastError) {
+        const el = document.getElementById('err');
+        el.textContent = info.lastError;
+        el.style.display = 'block';
+      }
+      for (const k of ['DB_HOST','DB_PORT','DB_USER','DB_PASSWORD','DB_NAME','ADMIN_EMAIL','ADMIN_PASSWORD']) {
+        if (info.config[k] !== undefined) document.getElementById(k).value = info.config[k];
+      }
+    })();
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn');
+      const err = document.getElementById('err');
+      btn.disabled = true;
+      btn.textContent = 'Connecting…';
+      err.style.display = 'none';
+
+      const payload = {};
+      for (const k of ['DB_HOST','DB_PORT','DB_USER','DB_PASSWORD','DB_NAME','ADMIN_EMAIL','ADMIN_PASSWORD']) {
+        payload[k] = document.getElementById(k).value;
+      }
+      const res = await window.attendifyDesktop.saveAndLaunch(payload);
+      if (!res.ok) {
+        err.textContent = res.error;
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Save & Launch Attendify';
+      }
+    });
+  </script>
+</body>
+</html>
